@@ -102,7 +102,7 @@ export function Transakcje() {
         tytul="Transakcje"
         opis={
           czyAdmin
-            ? 'Bez filtra sieci bramka przeszukuje wszystkie trzy węzły i łączy wyniki (widok globalny UNION ALL).'
+            ? 'Bez filtra sieci wyniki pochodzą ze wszystkich trzech sieci.'
             : `Transakcje sieci ${nazwaSieci(siec)}.`
         }
       />

@@ -53,7 +53,7 @@ export function Sklepy() {
     <>
       <NaglowekStrony
         tytul="Sklepy"
-        opis="Sklepy internetowe korzystające z bramki. Zapis na węźle Visa, repliki na pozostałych węzłach."
+        opis="Sklepy internetowe korzystające z bramki."
         akcje={
           czyAdmin && (
             <button

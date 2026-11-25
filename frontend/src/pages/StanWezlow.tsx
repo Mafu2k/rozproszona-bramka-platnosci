@@ -46,7 +46,7 @@ export function StanWezlowStrona() {
     <>
       <NaglowekStrony
         tytul="Stan węzłów"
-        opis={`FR11 · dostępność węzłów i opóźnienie replik, odświeżane co ${INTERWAL_MS / 1000} s.`}
+        opis={`Dostępność węzłów i opóźnienie replik, odświeżane co ${INTERWAL_MS / 1000} s.`}
         akcje={
           <button type="button" className="przycisk" onClick={() => setWstrzymane((w) => !w)} aria-pressed={wstrzymane}>
             {wstrzymane ? <Play aria-hidden /> : <Pause aria-hidden />}
@@ -81,8 +81,7 @@ export function StanWezlowStrona() {
           <section className="panel">
             <h2>Historia dostępności (ostatnie 3 minuty)</h2>
             <p className="wyciszony maly">
-              Każdy kwadrat to jeden pomiar co 5 s. Przydaje się w teście awarii: widać moment wyłączenia węzła i jego
-              powrót.
+              Każdy kwadrat to jeden pomiar co 5 s.
             </p>
             <div className="historia">
               {stan.wezly.map((w) => (
@@ -102,23 +101,6 @@ export function StanWezlowStrona() {
             </div>
           </section>
 
-          <section className="panel podpowiedz-testu">
-            <h2>Jak przeprowadzić test awarii (6.4)</h2>
-            <ol>
-              <li>
-                Wyłącz węzeł: <code>docker stop mastercard-db</code>. Po kilku sekundach karta MasterCard zmieni się na
-                „niedostępny”.
-              </li>
-              <li>
-                Sprawdź listy kart i transakcji (baner „dane częściowe”), płatność kartą Visa w symulatorze (działa) i
-                kartą MasterCard (kod 91), blokadę globalną klienta (wycofana, nic nie zmienione).
-              </li>
-              <li>
-                Uruchom węzeł ponownie: <code>docker start mastercard-db</code> i sprawdź, czy repliki się odświeżyły, a
-                licznik wiszących transakcji 2PC wrócił do zera.
-              </li>
-            </ol>
-          </section>
         </>
       )}
     </>

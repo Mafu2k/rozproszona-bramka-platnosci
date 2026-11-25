@@ -45,8 +45,6 @@ function BrakSieci({ siec }: { siec: KodSieci }) {
   );
 }
 
-/* ---------------- FR9: raport obrotów sklepu (scenariusz 3) ---------------- */
-
 export function RaportObrotowSklepu() {
   const [params, setParams] = useSearchParams();
   const idZAdresu = Number(params.get('idSklepu')) || null;
@@ -84,7 +82,7 @@ export function RaportObrotowSklepu() {
     <>
       <NaglowekStrony
         tytul="Raport obrotów sklepu"
-        opis="FR9 · zapytanie rozproszone: bramka odpytuje trzy węzły, a potem łączy i sumuje wyniki."
+        opis="Autoryzacje i zwroty sklepu w wybranym okresie, z podziałem na sieci."
       />
 
       <form className="panel filtry-zaawansowane" onSubmit={generuj}>
@@ -185,8 +183,6 @@ export function RaportObrotowSklepu() {
   );
 }
 
-/* ---------------- FR10: statystyki sieci ---------------- */
-
 export function StatystykiSieciStrona() {
   const [od, setOd] = useState(dzisiaj(-30));
   const [doo, setDo] = useState(dzisiaj());
@@ -216,7 +212,7 @@ export function StatystykiSieciStrona() {
     <>
       <NaglowekStrony
         tytul="Statystyki sieci"
-        opis="FR10 · agregacja COUNT, SUM i odsetek odrzuceń liczone na każdym węźle i zestawione razem."
+        opis="Liczba transakcji, suma zatwierdzonych i odsetek odrzuceń w każdej sieci."
       />
 
       <form className="panel filtry-zaawansowane" onSubmit={zastosuj}>

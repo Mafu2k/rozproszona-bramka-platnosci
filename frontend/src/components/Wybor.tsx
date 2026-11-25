@@ -12,7 +12,6 @@ function useOpoznienie<T>(wartosc: T, ms = 300): T {
   return v;
 }
 
-/** Pole wyboru klienta z wyszukiwaniem po imieniu, nazwisku albo e-mailu. */
 export function WyborKlienta({
   wartosc,
   onZmiana,
@@ -79,7 +78,6 @@ export function WyborKlienta({
   );
 }
 
-/** Pole wyboru sklepu z wyszukiwaniem po nazwie albo NIP. */
 export function WyborSklepu({ wartosc, onZmiana }: { wartosc: Sklep | null; onZmiana: (s: Sklep | null) => void }) {
   const [tekst, setTekst] = useState('');
   const szukaj = useOpoznienie(tekst);

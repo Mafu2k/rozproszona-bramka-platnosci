@@ -6,11 +6,6 @@ interface Slupek {
   tekst: string;
 }
 
-/**
- * Poziomy wykres słupkowy do porównania sieci (kategorii).
- * Słupki są posortowane malejąco i opisane wprost (nazwa + wartość), więc kolor nie jest jedynym nośnikiem informacji.
- * Wykres zawsze towarzyszy tabeli z tymi samymi danymi.
- */
 export function WykresSlupkowy({ tytul, slupki }: { tytul: string; slupki: Slupek[] }) {
   const max = Math.max(...slupki.map((s) => s.wartosc), 0);
   const posortowane = [...slupki].sort((a, b) => b.wartosc - a.wartosc);

@@ -6,7 +6,6 @@ export function jakoApiError(e: unknown): ApiError {
   return new ApiError(0, { kod: 'NIEZNANY', komunikat: e instanceof Error ? e.message : String(e) }, null);
 }
 
-/** Zrozumiały dla użytkownika opis błędu z kontraktu (docs/notatka-dla-frontendu.md, sekcja „Błędy”). */
 export function opisBledu(e: unknown): string {
   const b = jakoApiError(e);
   const poSekundach = b.retryAfter ? ` Spróbuj ponownie za ${b.retryAfter} s.` : '';
@@ -43,7 +42,6 @@ export function opisBledu(e: unknown): string {
   }
 }
 
-/** Błędy pól z odpowiedzi WALIDACJA: { nazwaPola: komunikat }. */
 export function bledyPol(e: unknown): Record<string, string> {
   const b = e instanceof ApiError ? e : null;
   if (!b || b.kod !== 'WALIDACJA' || !b.szczegoly) return {};

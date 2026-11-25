@@ -22,7 +22,6 @@ interface Pozycja {
   do: string;
   etykieta: string;
   ikona: Icon;
-  fr?: string;
   tylkoAdmin?: boolean;
 }
 
@@ -30,24 +29,24 @@ const MENU: { grupa: string; pozycje: Pozycja[] }[] = [
   {
     grupa: 'Dane',
     pozycje: [
-      { do: '/klienci', etykieta: 'Klienci', ikona: Users, fr: 'FR4' },
-      { do: '/sklepy', etykieta: 'Sklepy', ikona: Storefront, fr: 'FR5' },
-      { do: '/karty', etykieta: 'Karty', ikona: CreditCard, fr: 'FR6' },
-      { do: '/transakcje', etykieta: 'Transakcje', ikona: Receipt, fr: 'FR8' },
+      { do: '/klienci', etykieta: 'Klienci', ikona: Users },
+      { do: '/sklepy', etykieta: 'Sklepy', ikona: Storefront },
+      { do: '/karty', etykieta: 'Karty', ikona: CreditCard },
+      { do: '/transakcje', etykieta: 'Transakcje', ikona: Receipt },
     ],
   },
   {
     grupa: 'Raporty',
     pozycje: [
-      { do: '/raporty/obroty-sklepu', etykieta: 'Obroty sklepu', ikona: ChartBar, fr: 'FR9', tylkoAdmin: true },
-      { do: '/raporty/statystyki-sieci', etykieta: 'Statystyki sieci', ikona: ChartPieSlice, fr: 'FR10', tylkoAdmin: true },
+      { do: '/raporty/obroty-sklepu', etykieta: 'Obroty sklepu', ikona: ChartBar, tylkoAdmin: true },
+      { do: '/raporty/statystyki-sieci', etykieta: 'Statystyki sieci', ikona: ChartPieSlice, tylkoAdmin: true },
     ],
   },
   {
     grupa: 'System',
     pozycje: [
-      { do: '/wezly', etykieta: 'Stan węzłów', ikona: HardDrives, fr: 'FR11', tylkoAdmin: true },
-      { do: '/symulator', etykieta: 'Symulator sklepu', ikona: ShoppingCart, fr: 'FR2/3' },
+      { do: '/wezly', etykieta: 'Stan węzłów', ikona: HardDrives, tylkoAdmin: true },
+      { do: '/symulator', etykieta: 'Symulator sklepu', ikona: ShoppingCart },
     ],
   },
 ];
@@ -66,7 +65,6 @@ export function Logo({ podpis }: { podpis: string }) {
   );
 }
 
-/** Wskaźnik dostępności węzłów w nagłówku (tylko administrator ma dostęp do /wezly/stan). */
 function WskaznikWezlow() {
   const q = useStanWezlow();
   const wezly = q.data?.dane.wezly ?? [];
@@ -119,7 +117,6 @@ export function Uklad() {
                   <NavLink key={p.do} to={p.do} className={({ isActive }) => `menu-link${isActive ? ' aktywny' : ''}`}>
                     <p.ikona aria-hidden size={18} />
                     <span>{p.etykieta}</span>
-                    {p.fr && <span className="menu-fr">{p.fr}</span>}
                   </NavLink>
                 ))}
               </div>

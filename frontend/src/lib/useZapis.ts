@@ -2,13 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { ApiError, nowyKluczIdempotencji } from '../api/client';
 import { jakoApiError } from './bledy';
 
-/**
- * Obsługa jednej akcji zapisu (np. formularza) z kluczem idempotencji.
- *
- * - Klucz powstaje razem z formularzem i jest wysyłany przy każdej próbie.
- * - Po błędzie sieci albo serwera (5xx) klucz zostaje, więc ponowienie nie wykona operacji drugi raz.
- * - Po sukcesie albo błędzie 4xx powstaje nowy klucz, bo kolejne kliknięcie to już nowa akcja.
- */
+// Po błędzie sieci albo 5xx klucz idempotencji zostaje, więc ponowienie nie wykona operacji drugi raz.
+// Po sukcesie albo 4xx powstaje nowy, bo kolejne kliknięcie to już nowa akcja.
 export function useZapis<A, W>(akcja: (klucz: string, argumenty: A) => Promise<W>) {
   const klucz = useRef(nowyKluczIdempotencji());
   const [trwa, setTrwa] = useState(false);

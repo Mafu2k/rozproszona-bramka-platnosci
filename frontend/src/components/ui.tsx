@@ -5,15 +5,12 @@ import { ApiError } from '../api/client';
 import { bledyPol, opisBledu } from '../lib/bledy';
 import { nazwaSieci } from '../lib/format';
 
-/* ---------- Banery danych częściowych i repliki (awaria węzła) ---------- */
-
 interface InfoOZrodle {
   czesciowy?: boolean;
   brakujaceSieci?: KodSieci[];
   zrodlo?: string | null;
 }
 
-/** Ostrzeżenia z pól `czesciowy`, `brakujaceSieci` i `zrodlo`. Dane z pozostałych sieci są poprawne. */
 export function BanerDanych({ dane }: { dane?: InfoOZrodle | null }) {
   if (!dane) return null;
   const brak = dane.czesciowy && dane.brakujaceSieci?.length ? dane.brakujaceSieci : null;
@@ -43,12 +40,9 @@ export function BanerDanych({ dane }: { dane?: InfoOZrodle | null }) {
   );
 }
 
-/** Czy zapisy danych wspólnych (klienci, sklepy) są możliwe: tylko gdy dane pochodzą z węzła głównego. */
 export function zapisWspolnychMozliwy(zrodlo?: string | null): boolean {
   return !zrodlo || zrodlo === 'VISA';
 }
-
-/* ---------- Błędy ---------- */
 
 export function BladApi({ blad, onZamknij }: { blad: unknown; onZamknij?: () => void }) {
   if (!blad) return null;
@@ -82,8 +76,6 @@ export function BladApi({ blad, onZamknij }: { blad: unknown; onZamknij?: () => 
   );
 }
 
-/* ---------- Formularze ---------- */
-
 export function Pole({
   etykieta,
   blad,
@@ -103,8 +95,6 @@ export function Pole({
     </label>
   );
 }
-
-/* ---------- Modal ---------- */
 
 export function Modal({
   tytul,
@@ -146,7 +136,6 @@ export function Modal({
   );
 }
 
-/** Potwierdzenie operacji, zwłaszcza nieodwracalnych (usunięcie, blokada). */
 export function Potwierdzenie({
   tytul,
   tresc,
@@ -193,7 +182,6 @@ export function Potwierdzenie({
   );
 }
 
-/** Wartość pokazywana tylko raz (pełny numer karty, klucz API sklepu). */
 export function JednorazowaWartosc({ etykieta, wartosc }: { etykieta: string; wartosc: string }) {
   const [skopiowano, setSkopiowano] = useState(false);
   return (
@@ -222,8 +210,6 @@ export function JednorazowaWartosc({ etykieta, wartosc }: { etykieta: string; wa
     </div>
   );
 }
-
-/* ---------- Tabele i listy ---------- */
 
 export function Paginacja({
   strona,

@@ -13,7 +13,6 @@ import { StanWezlowStrona } from './pages/StanWezlow';
 import { Symulator } from './pages/Symulator';
 import { Transakcje } from './pages/Transakcje';
 
-/** Trasy tylko dla zalogowanych. Uprawnienia i tak sprawdza backend; tu tylko nie pokazujemy ekranów bez dostępu. */
 function Chroniona({ children, tylkoAdmin }: { children: ReactNode; tylkoAdmin?: boolean }) {
   const { uzytkownik, czyAdmin, wylogowanoRecznie } = useAuth();
   const location = useLocation();

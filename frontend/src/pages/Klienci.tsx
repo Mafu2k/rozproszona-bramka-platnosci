@@ -49,7 +49,7 @@ export function Klienci() {
     <>
       <NaglowekStrony
         tytul="Klienci"
-        opis="Posiadacze kart. Zapis na węźle Visa (kopia główna), odczyt z każdego węzła."
+        opis="Posiadacze kart. Zmiany zapisuje węzeł Visa, pozostałe węzły mają kopię."
         akcje={
           czyAdmin && (
             <button
@@ -160,7 +160,6 @@ export function Klienci() {
   );
 }
 
-/** Dodanie (POST /klienci) albo edycja (PUT /klienci/{id}) klienta. */
 export function FormularzKlienta({ klient, onZamknij }: { klient: Klient | null; onZamknij: () => void }) {
   const queryClient = useQueryClient();
   const pokaz = usePowiadomienie();

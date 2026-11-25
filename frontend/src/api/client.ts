@@ -2,7 +2,6 @@ import type { Blad } from './types';
 
 const BAZA = '/api/v1';
 
-/** Błąd API w formacie kontraktu: { kod, komunikat, szczegoly }. */
 export class ApiError extends Error {
   readonly status: number;
   readonly kod: string;
@@ -23,7 +22,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Wynik zapytania razem z czasem odpowiedzi (przydaje się do zrzutów do testów). */
 export interface Zmierzone<T> {
   dane: T;
   ms: number;
@@ -36,7 +34,6 @@ export function ustawToken(nowy: string | null) {
   token = nowy;
 }
 
-/** Wywoływane przy 401 na dowolnym żądaniu panelu: powrót do ekranu logowania. */
 export function przyBrakuUwierzytelnienia(fn: (() => void) | null) {
   poBrakuUwierzytelnienia = fn;
 }
@@ -112,7 +109,6 @@ async function wykonaj<T>(sciezka: string, o: Opcje = {}): Promise<Zmierzone<T>>
 export const api = {
   get: <T>(sciezka: string, parametry?: Parametry) => wykonaj<T>(sciezka, { parametry }),
 
-  /** Zapis z panelu. Klucz idempotencji jest wymagany przez backend przy każdym POST/PUT/DELETE. */
   zapis: <T>(
     metoda: 'POST' | 'PUT' | 'DELETE',
     sciezka: string,
@@ -123,7 +119,6 @@ export const api = {
   logowanie: <T>(cialo: unknown) => wykonaj<T>('/auth/logowanie', { metoda: 'POST', cialo, bezTokenu: true }),
   wylogowanie: () => wykonaj<void>('/auth/wylogowanie', { metoda: 'POST' }),
 
-  /** Żądania sklepu (płatności) uwierzytelniane kluczem API zamiast tokenem panelu. */
   sklep: <T>(metoda: 'GET' | 'POST', sciezka: string, kluczApi: string, cialo?: unknown) =>
     wykonaj<T>(sciezka, { metoda, cialo, kluczApi }),
 };

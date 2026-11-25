@@ -14,7 +14,6 @@ interface KontekstAuth {
   uzytkownik: Uzytkownik | null;
   czyAdmin: boolean;
   czyOperator: boolean;
-  /** Sieć operatora; null dla administratora. */
   siec: KodSieci | null;
   zaloguj: (login: string, haslo: string) => Promise<void>;
   wyloguj: () => Promise<void>;
@@ -69,13 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
-  // 401 na dowolnym żądaniu = token nieważny, wracamy do logowania.
   useEffect(() => {
     przyBrakuUwierzytelnienia(() => zakoncz('Sesja wygasła. Zaloguj się ponownie.'));
     return () => przyBrakuUwierzytelnienia(null);
   }, [zakoncz]);
 
-  // Token JWT jest ważny 30 minut, po tym czasie wylogowujemy automatycznie.
   useEffect(() => {
     if (!sesja) return;
     const zostalo = new Date(sesja.wygasa).getTime() - Date.now();
@@ -99,8 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         /* 401 obsługuje przyBrakuUwierzytelnienia, inne błędy nie wylogowują */
       });
-    // tylko przy starcie aplikacji
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tylko przy starcie aplikacji
   }, []);
 
   const zaloguj = useCallback(async (login: string, haslo: string) => {

@@ -52,7 +52,7 @@ export function Karty() {
         tytul="Karty"
         opis={
           czyAdmin
-            ? 'Karty ze wszystkich węzłów (fragmentacja pozioma według sieci). Wybierz sieć, aby odpytać jeden węzeł.'
+            ? 'Karty wszystkich sieci. Każda sieć ma karty na swoim węźle.'
             : `Karty sieci ${nazwaSieci(siec)} – dane z węzła Twojej sieci.`
         }
         akcje={
@@ -164,7 +164,6 @@ function Srodki({ karta }: { karta: Karta }) {
   );
 }
 
-/** Akcje operatora na karcie jego sieci: zmiana limitu, blokada, odblokowanie (FR6). */
 export function AkcjeKarty({ karta }: { karta: Karta }) {
   const { czyOperator, siec } = useAuth();
   const queryClient = useQueryClient();
@@ -286,7 +285,6 @@ function ZmianaLimitu({ karta, onZamknij }: { karta: Karta; onZamknij: () => voi
   );
 }
 
-/** Wydanie karty klientowi w sieci operatora (POST /karty). Pełny numer pokazujemy tylko raz. */
 export function FormularzWydania({ klient: poczatkowy, onZamknij }: { klient?: Klient; onZamknij: () => void }) {
   const { siec } = useAuth();
   const queryClient = useQueryClient();
@@ -370,8 +368,7 @@ export function FormularzWydania({ klient: poczatkowy, onZamknij }: { klient?: K
     >
       <form id="formularz-wydania" className="formularz" onSubmit={wyslij}>
         <p className="wyciszony maly">
-          Karta powstanie na węźle sieci {nazwaSieci(siec)}. Bramka nada numer z BIN-u sieci i cyfrą kontrolną Luhna.
-          Operacja wymaga dostępności węzła Visa (kopia główna klientów).
+          Karta powstanie w sieci {nazwaSieci(siec)}. Wydanie wymaga dostępnego węzła Visa.
         </p>
         <BladApi blad={zapis.blad} />
         <Pole etykieta="Klient" blad={bledy.idKlienta}>

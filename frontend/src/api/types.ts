@@ -30,7 +30,6 @@ export interface TokenLogowania {
   uzytkownik: Uzytkownik;
 }
 
-/** Wspólne pola list: stronicowanie i informacja o awarii węzłów. */
 export interface StronaBazowa {
   strona: number;
   rozmiar: number;

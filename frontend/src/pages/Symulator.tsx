@@ -7,7 +7,6 @@ import { jakoApiError, opisBledu } from '../lib/bledy';
 import { data, groszeNaTekst, kwota, naGrosze } from '../lib/format';
 import { wczytajKluczSymulatora, zapiszKluczSymulatora } from '../lib/symulator';
 
-/** Publiczne numery testowe z README backendu (karty demo wydawane przy pierwszym starcie). */
 const KARTY_TESTOWE = [
   { numer: '4111111111111111', siec: 'VISA' },
   { numer: '4012888888881881', siec: 'VISA' },
@@ -48,7 +47,7 @@ export function Symulator() {
     <>
       <NaglowekStrony
         tytul="Symulator sklepu"
-        opis="FR2/FR3 · sklep wysyła płatność do bramki, a bramka po numerze BIN kieruje ją do węzła właściwej sieci."
+        opis="Płatność i zwrot wysłane tak jak ze sklepu. Bramka rozpoznaje sieć po numerze karty."
       />
 
       <section className="panel">
@@ -316,8 +315,6 @@ function Zwrot({
   );
 }
 
-/* ---------------- Test obciążenia (6.2): N równoległych autoryzacji ---------------- */
-
 interface WynikTestu {
   n: number;
   karta: string;
@@ -381,12 +378,12 @@ function TestObciazenia({ kluczApi }: { kluczApi: string }) {
         </h2>
       </div>
       <p className="wyciszony maly">
-        Wysyła N równoległych autoryzacji po 1,00 PLN i mierzy czas (wymaganie NFR2: 100 równoległych autoryzacji bez
-        błędów, średnio poniżej 1 s). Każda autoryzacja obciąża kartę, więc używaj kart demo.
+        Wysyła N równoległych autoryzacji po 1,00 PLN i mierzy czas. Każda autoryzacja obciąża kartę, więc używaj kart
+        demo.
       </p>
       <p className="wyciszony maly">
         Przeglądarka wysyła do jednego serwera najwyżej 6 żądań naraz, więc przy 100 zapytaniach reszta czeka w kolejce
-        i czasy są wyższe niż w samej bramce. Pomiar NFR2 bez tego narzutu jest w <code>docs/wyniki-testow.md</code>.
+        i czasy są wyższe niż w samej bramce. Pomiar bez tego narzutu jest w <code>docs/wyniki-testow.md</code>.
       </p>
       <div className="filtry">
         <div className="segment" role="group" aria-label="Liczba zapytań">

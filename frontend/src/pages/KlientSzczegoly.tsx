@@ -34,7 +34,6 @@ export function KlientSzczegoly() {
   const [wynikBlokady, setWynikBlokady] = useState<WynikBlokadyGlobalnej | null>(null);
 
   const qKlient = useQuery({ queryKey: ['klienci', 'szczegoly', id], queryFn: () => api.get<Klient>(`/klienci/${id}`) });
-  // Odczyt z wielu węzłów: karty klienta z Visa, MasterCard i AmEx łączone w jedną listę.
   const qKarty = useQuery({ queryKey: ['klient-karty', id], queryFn: () => api.get<ListaKart>(`/klienci/${id}/karty`) });
 
   const usuniecie = useZapis((klucz) => api.zapis<void>('DELETE', `/klienci/${id}`, klucz));
@@ -155,8 +154,7 @@ export function KlientSzczegoly() {
           <CzasOdpowiedzi ms={qKarty.data?.ms} laduje={qKarty.isFetching} />
         </div>
         <p className="wyciszony maly">
-          Zapytanie rozproszone: bramka odpytuje węzły Visa, MasterCard i American Express i łączy wyniki.
-          {czyOperator && ' Jako operator widzisz tylko karty swojej sieci.'}
+          {czyOperator ? 'Widzisz tylko karty swojej sieci.' : 'Karty z Visa, MasterCard i American Express.'}
         </p>
         <BanerDanych dane={karty} />
         <BladApi blad={qKarty.error} />
@@ -199,7 +197,7 @@ export function KlientSzczegoly() {
 
       {okno === 'blokada' && (
         <Potwierdzenie
-          tytul="Blokada we wszystkich sieciach (FR7)"
+          tytul="Blokada we wszystkich sieciach"
           tresc={
             <>
               <p>
