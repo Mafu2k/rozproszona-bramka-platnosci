@@ -1481,6 +1481,48 @@ input[type='date'] {
   margin: 0;
 }
 
+/* Test obciążenia */
+.ustawienia-testu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--o-3);
+  margin-bottom: var(--o-3);
+}
+.ustawienia-testu .pole:first-child {
+  grid-column: 1 / -1;
+}
+.ustawienia-testu .segment {
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+}
+.panel .akcje + .tabela-kontener,
+.postep + .tabela-kontener {
+  margin-top: var(--o-3);
+}
+.postep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-2);
+  margin-top: var(--o-3);
+}
+.postep-pasek {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--wyciszone);
+  overflow: hidden;
+}
+.postep-pasek span {
+  display: block;
+  height: 100%;
+  background: var(--glowny);
+  transform-origin: left;
+  transition: transform 200ms linear;
+}
+.postep-opis {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Responsywność ---------- */
 
 @media (max-width: 1023px) {
