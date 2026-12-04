@@ -1,22 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowCounterClockwise, Lightning, Storefront } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Storefront } from '@phosphor-icons/react';
 import { api } from '../api/client';
 import type { WynikPlatnosci } from '../api/types';
 import { BladApi, NaglowekStrony, Pole, Siec, Status, Szczegoly } from '../components/ui';
-import { jakoApiError, opisBledu } from '../lib/bledy';
 import { data, groszeNaTekst, kwota, naGrosze } from '../lib/format';
+import { KARTY_TESTOWE, noweIdZadania } from '../lib/kartyTestowe';
 import { wczytajKluczSymulatora, zapiszKluczSymulatora } from '../lib/symulator';
-
-/** Publiczne numery testowe z README backendu (karty demo wydawane przy pierwszym starcie). */
-const KARTY_TESTOWE = [
-  { numer: '4111111111111111', siec: 'VISA' },
-  { numer: '4012888888881881', siec: 'VISA' },
-  { numer: '5555555555554444', siec: 'MC' },
-  { numer: '5105105105105100', siec: 'MC' },
-  { numer: '2223003122003222', siec: 'MC' },
-  { numer: '378282246310005', siec: 'AMEX' },
-  { numer: '371449635398431', siec: 'AMEX' },
-];
+import { TestObciazenia } from './TestObciazenia';
 
 interface DoZwrotu {
   rrn: string;
@@ -24,8 +14,6 @@ interface DoZwrotu {
   waluta: string;
   numer: number;
 }
-
-const noweIdZadania = (prefiks: string) => `${prefiks}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 export function Symulator() {
   const zapamietany = wczytajKluczSymulatora();
@@ -48,7 +36,7 @@ export function Symulator() {
     <>
       <NaglowekStrony
         tytul="Symulator sklepu"
-        opis="FR2/FR3 · sklep wysyła płatność do bramki, a bramka po numerze BIN kieruje ją do węzła właściwej sieci."
+        opis="Płatność i zwrot wysłane tak jak ze sklepu. Bramka rozpoznaje sieć po numerze karty."
       />
 
       <section className="panel">
@@ -312,138 +300,6 @@ function Zwrot({
       </form>
       <BladApi blad={blad} />
       {wynik && <WynikDecyzji w={wynik} />}
-    </section>
-  );
-}
-
-/* ---------------- Test obciążenia (6.2): N równoległych autoryzacji ---------------- */
-
-interface WynikTestu {
-  n: number;
-  karta: string;
-  calkowityMs: number;
-  sredniMs: number;
-  maxMs: number;
-  zatwierdzone: number;
-  odrzucone: number;
-  bledy: number;
-  przykladBledu?: string;
-}
-
-function TestObciazenia({ kluczApi }: { kluczApi: string }) {
-  const [n, setN] = useState(10);
-  const [numer, setNumer] = useState(KARTY_TESTOWE[0].numer);
-  const [trwa, setTrwa] = useState(false);
-  const [wyniki, setWyniki] = useState<WynikTestu[]>([]);
-
-  async function uruchom() {
-    setTrwa(true);
-    const start = performance.now();
-    const proby = await Promise.all(
-      Array.from({ length: n }, async () => {
-        const t0 = performance.now();
-        try {
-          const { dane } = await api.sklep<WynikPlatnosci>('POST', '/platnosci/autoryzacje', kluczApi, {
-            idZadania: noweIdZadania('test'),
-            numerKarty: numer,
-            kwota: 100,
-            waluta: 'PLN',
-          });
-          return { ms: performance.now() - t0, decyzja: dane.decyzja as string, blad: undefined };
-        } catch (e) {
-          return { ms: performance.now() - t0, decyzja: 'BLAD', blad: opisBledu(jakoApiError(e)) };
-        }
-      }),
-    );
-    const calkowityMs = performance.now() - start;
-    setWyniki((w) => [
-      {
-        n,
-        karta: `${numer.slice(0, 4)}…${numer.slice(-4)}`,
-        calkowityMs: Math.round(calkowityMs),
-        sredniMs: Math.round(proby.reduce((s, p) => s + p.ms, 0) / proby.length),
-        maxMs: Math.round(Math.max(...proby.map((p) => p.ms))),
-        zatwierdzone: proby.filter((p) => p.decyzja === 'ZATWIERDZONA').length,
-        odrzucone: proby.filter((p) => p.decyzja === 'ODRZUCONA').length,
-        bledy: proby.filter((p) => p.decyzja === 'BLAD').length,
-        przykladBledu: proby.find((p) => p.blad)?.blad,
-      },
-      ...w,
-    ]);
-    setTrwa(false);
-  }
-
-  return (
-    <section className="panel">
-      <div className="panel-naglowek">
-        <h2>
-          <Lightning aria-hidden /> Test obciążenia
-        </h2>
-      </div>
-      <p className="wyciszony maly">
-        Wysyła N równoległych autoryzacji po 1,00 PLN i mierzy czas (wymaganie NFR2: 100 równoległych autoryzacji bez
-        błędów, średnio poniżej 1 s). Każda autoryzacja obciąża kartę, więc używaj kart demo.
-      </p>
-      <p className="wyciszony maly">
-        Przeglądarka wysyła do jednego serwera najwyżej 6 żądań naraz, więc przy 100 zapytaniach reszta czeka w kolejce
-        i czasy są wyższe niż w samej bramce. Pomiar NFR2 bez tego narzutu jest w <code>docs/wyniki-testow.md</code>.
-      </p>
-      <div className="filtry">
-        <div className="segment" role="group" aria-label="Liczba zapytań">
-          {[1, 10, 100].map((v) => (
-            <button key={v} type="button" className={n === v ? 'aktywny' : undefined} aria-pressed={n === v} onClick={() => setN(v)}>
-              {v}
-            </button>
-          ))}
-        </div>
-        <select value={numer} onChange={(e) => setNumer(e.target.value)} aria-label="Karta testowa">
-          {KARTY_TESTOWE.map((k) => (
-            <option key={k.numer} value={k.numer}>
-              {k.siec} {k.numer.slice(0, 4)}…{k.numer.slice(-4)}
-            </option>
-          ))}
-        </select>
-        <button type="button" className="przycisk przycisk-glowny" disabled={trwa || !kluczApi} onClick={() => void uruchom()}>
-          {trwa ? `Wysyłanie ${n}…` : `Wyślij ${n} ${n === 1 ? 'zapytanie' : 'zapytań'}`}
-        </button>
-      </div>
-
-      {wyniki.length > 0 && (
-        <div className="tabela-kontener">
-          <table className="tabela">
-            <thead>
-              <tr>
-                <th className="liczba">Zapytań</th>
-                <th>Karta</th>
-                <th className="liczba">Czas całkowity</th>
-                <th className="liczba">Średni czas</th>
-                <th className="liczba">Maks. czas</th>
-                <th className="liczba">Zatwierdzone</th>
-                <th className="liczba">Odrzucone</th>
-                <th className="liczba">Błędy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {wyniki.map((w, i) => (
-                <tr key={i}>
-                  <td className="liczba">{w.n}</td>
-                  <td>
-                    <code>{w.karta}</code>
-                  </td>
-                  <td className="liczba">{w.calkowityMs} ms</td>
-                  <td className="liczba">{w.sredniMs} ms</td>
-                  <td className="liczba">{w.maxMs} ms</td>
-                  <td className="liczba">{w.zatwierdzone}</td>
-                  <td className="liczba">{w.odrzucone}</td>
-                  <td className={`liczba${w.bledy ? ' tekst-blad' : ''}`} title={w.przykladBledu}>
-                    {w.bledy}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
     </section>
   );
 }
