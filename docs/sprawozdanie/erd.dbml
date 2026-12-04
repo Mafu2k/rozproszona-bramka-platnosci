@@ -1,0 +1,112 @@
+// Aktualny schemat bazy do diagramu ERD (sekcja 2).
+// Wklej na https://dbdiagram.io/d i wyeksportuj PNG (Export -> PNG).
+// TableGroup pokazuje, co jest replikowane, a co fragmentowane według sieci.
+
+Table siec_kartowa {
+  id_sieci number(2) [pk]
+  kod varchar(10) [not null, unique, note: 'VISA / MC / AMEX']
+  nazwa varchar(50) [not null]
+  nr_wezla number(2) [not null, unique, note: '= id_sieci']
+}
+
+Table zakres_bin {
+  id_zakresu number [pk, increment]
+  id_sieci number(2) [not null, ref: > siec_kartowa.id_sieci]
+  bin_od number(8) [not null]
+  bin_do number(8) [not null]
+  dlugosc_pan number(2) [not null, default: 16]
+}
+
+Table klient {
+  id_klienta number [pk, increment]
+  imie varchar(50) [not null]
+  nazwisko varchar(80) [not null]
+  email varchar(120) [not null, unique]
+  telefon varchar(20)
+  kraj char(2) [not null, default: 'PL']
+  data_rejestracji timestamp [not null]
+  status varchar(12) [not null, note: 'AKTYWNY / ZABLOKOWANY / USUNIETY']
+}
+
+Table sklep {
+  id_sklepu number [pk, increment]
+  nazwa varchar(100) [not null]
+  nip char(10) [not null, unique]
+  kategoria_mcc char(4) [not null]
+  url varchar(200)
+  email_kontaktowy varchar(120) [not null]
+  status varchar(12) [not null, note: 'AKTYWNY / ZAWIESZONY / USUNIETY']
+  hash_klucza_api char(64) [unique, note: 'SHA-256 klucza API']
+}
+
+Table uzytkownik {
+  id_uzytkownika number [pk, increment]
+  login varchar(50) [not null, unique]
+  hash_hasla varchar(100) [not null, note: 'bcrypt']
+  rola varchar(10) [not null, note: 'ADMIN / OPERATOR']
+  id_sieci number(2) [ref: > siec_kartowa.id_sieci, note: 'tylko operator']
+  status varchar(12) [not null, note: 'AKTYWNY / ZABLOKOWANY']
+}
+
+Table karta {
+  id_karty number [pk, note: 'IDENTITY START WITH nr_wezla INCREMENT BY 10']
+  id_klienta number [not null, ref: > klient.id_klienta]
+  id_sieci number(2) [not null, ref: > siec_kartowa.id_sieci, note: 'CHECK = nr_wezla']
+  numer_maskowany varchar(19) [not null, note: 'maska 6+4']
+  token char(64) [not null, unique, note: 'HMAC numeru karty']
+  data_waznosci date [not null]
+  limit_kredytowy number(12,2) [not null]
+  dostepne_srodki number(12,2) [not null]
+  waluta char(3) [not null, default: 'PLN']
+  status varchar(12) [not null, note: 'AKTYWNA / ZABLOKOWANA']
+  data_wydania timestamp [not null]
+}
+
+Table transakcja {
+  id_transakcji number [pk, note: 'IDENTITY START WITH nr_wezla INCREMENT BY 10']
+  id_karty number [not null, ref: > karta.id_karty]
+  id_sklepu number [not null, ref: > sklep.id_sklepu]
+  id_transakcji_pierwotnej number [ref: > transakcja.id_transakcji, note: 'tylko zwrot']
+  id_zadania varchar(64) [not null, note: 'idempotencja']
+  rrn char(12) [not null, unique]
+  typ varchar(12) [not null, note: 'AUTORYZACJA / ZWROT']
+  kwota number(12,2) [not null]
+  waluta char(3) [not null]
+  data_transakcji timestamp [not null]
+  status varchar(12) [not null, note: 'AUTORYZOWANA / ODRZUCONA / ZWROCONA']
+  kod_odpowiedzi char(2) [not null, note: 'ISO 8583 pole 39']
+
+  indexes {
+    (id_sklepu, id_zadania) [unique]
+  }
+}
+
+Table zadanie_panelu {
+  id_uzytkownika number [not null, ref: > uzytkownik.id_uzytkownika]
+  klucz varchar(64) [not null, note: 'Idempotency-Key']
+  odcisk char(64) [not null]
+  status_http number(3)
+  odpowiedz clob
+  data_utworzenia timestamp [not null]
+
+  indexes {
+    (id_uzytkownika, klucz) [pk]
+  }
+}
+
+TableGroup replikowane_kopia_glowna_visa {
+  siec_kartowa
+  zakres_bin
+  klient
+  sklep
+  uzytkownik
+}
+
+TableGroup fragmentowane_wedlug_sieci {
+  karta
+  transakcja
+}
+
+TableGroup lokalne_bez_replikacji {
+  zadanie_panelu
+}
