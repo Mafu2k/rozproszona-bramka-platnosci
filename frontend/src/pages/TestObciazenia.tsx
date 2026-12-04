@@ -9,7 +9,7 @@ import { kwota as formatKwoty, naGrosze, procent } from '../lib/format';
 
 const PROGI = [1, 10, 100, 1_000, 10_000, 100_000];
 const ROWNOLEGLOSC = [1, 6, 20, 50];
-/** Od tej liczby zapytań prosimy o potwierdzenie (dużo zapisów w bazach, test trwa minuty). */
+// Od tej liczby test trwa minuty i zapisuje dużo transakcji, więc prosimy o potwierdzenie.
 const PROG_POTWIERDZENIA = 10_000;
 const WSZYSTKIE = 'wszystkie';
 
@@ -50,10 +50,7 @@ interface Pomiar {
   przykladBledu?: string;
 }
 
-/**
- * Wysyła n autoryzacji przez `rownoleglosc` „wątków” pobierających kolejne numery zapytań.
- * Funkcja poza komponentem: pomiar czasu nie jest częścią renderowania.
- */
+// Poza komponentem, żeby pomiar czasu nie zależał od renderowania.
 async function wykonajTest(opcje: {
   n: number;
   rownoleglosc: number;
@@ -134,10 +131,6 @@ function czasTekst(ms: number): string {
 
 const liczba = (n: number) => n.toLocaleString('pl-PL');
 
-/**
- * Test obciążenia (6.2 / 6.5): N autoryzacji wysyłanych przez stałą liczbę równoległych „wątków”.
- * Każde żądanie ma własne idZadania, więc każde tworzy nową transakcję w węźle sieci karty.
- */
 export function TestObciazenia({ kluczApi }: { kluczApi: string }) {
   const [n, setN] = useState(100);
   const [innaLiczba, setInnaLiczba] = useState('');
@@ -247,10 +240,9 @@ export function TestObciazenia({ kluczApi }: { kluczApi: string }) {
         )}
       </div>
       <p className="wyciszony maly">
-        Wysyła N autoryzacji przez stałą liczbę równoległych połączeń i mierzy czasy (NFR2: średnio poniżej 1 s, bez
-        błędów). Każde zapytanie zapisuje nową transakcję w węźle sieci karty, więc duży test zwiększa też ilość danych w
+        Wysyła N autoryzacji przez stałą liczbę równoległych połączeń i mierzy czasy. Każde zapytanie zapisuje nową transakcję w węźle sieci karty, więc duży test zwiększa też ilość danych w
         bazach. Przeglądarka wysyła najwyżej ok. 6 żądań naraz do jednego serwera, więc wyższa równoległość tylko
-        dokłada kolejkę po stronie przeglądarki i czasy są wyższe niż w samej bramce. Pomiar NFR2 bez tego narzutu jest w{' '}
+        dokłada kolejkę po stronie przeglądarki i czasy są wyższe niż w samej bramce. Pomiar bez tego narzutu jest w{' '}
         <code>docs/wyniki-testow.md</code>, a do większego ruchu służy generator ruchu backendu.
       </p>
 

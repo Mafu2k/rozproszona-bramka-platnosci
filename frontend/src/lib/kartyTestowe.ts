@@ -1,6 +1,5 @@
 import type { KodSieci } from '../api/types';
 
-/** Publiczne numery testowe z README backendu (karty demo wydawane przy pierwszym starcie, limit 5000 zł). */
 export const KARTY_TESTOWE: { numer: string; siec: KodSieci }[] = [
   { numer: '4111111111111111', siec: 'VISA' },
   { numer: '4012888888881881', siec: 'VISA' },
