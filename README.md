@@ -1,8 +1,8 @@
-# rozproszona-bramka-platnosci
+# Rozproszona bramka płatności
 
 Rozproszona baza danych bramki płatności internetowych z symulowaną autoryzacją kart, aplikacja w Javie, która z niej korzysta, oraz panel webowy w React.
 
-Projekt z przedmiotu Rozproszone bazy danych · Bartosz Jojko, Łukasz Janicki.
+Projekt zespołowy na przedmiot Rozproszone bazy danych. Autorzy: Bartosz Jojko i Łukasz Janicki.
 
 ## Spis treści
 
@@ -33,6 +33,32 @@ Bramka przyjmuje od sklepów płatności kartą, rozpoznaje sieć kartową po nu
                                                    └──► amex-db       (węzeł 3, replika + fragment AmEx)
                                   węzły połączone database linkami (replikacja, 2PC)
 ```
+
+### Najważniejsze elementy
+
+- **Fragmentacja i replikacja.** Karty i transakcje są przechowywane w węźle swojej sieci. Dane wspólne mają kopię główną w węźle Visa, a pozostałe węzły odświeżają je widokami zmaterializowanymi co 30 s.
+- **Transakcje rozproszone.** Blokada klienta we wszystkich sieciach przechodzi w zatwierdzaniu dwufazowym (2PC). Gdy któryś węzeł nie odpowiada, operacja jest wycofywana w całości.
+- **Dwa wejścia do autoryzacji.** REST API zgodne z kontraktem [`api/openapi.yaml`](api/openapi.yaml) oraz serwer ISO 8583 na jPOS (komunikaty 0100/0110 i 0400/0410).
+- **Dane kart.** Baza nie przechowuje pełnych numerów kart, tylko token HMAC-SHA256 i maskę 6+4. Logowanie do panelu wydaje token JWT, a operator widzi wyłącznie karty i transakcje swojej sieci.
+- **Idempotencja.** Powtórzone żądanie płatności z tym samym identyfikatorem zwraca ten sam wynik i nie zdejmuje środków drugi raz, także przy żądaniach równoległych.
+- **Schemat w migracjach.** Flyway buduje wszystkie węzły z tych samych skryptów, a każda migracja ma skrypt wycofania. Czwarty węzeł (Discover) powstaje z tych samych migracji, bez zmian w istniejących tabelach.
+- **Monitoring.** Backend wystawia metryki w formacie Prometheusa, a Grafana ma gotowy pulpit: ruch, odmowy według kodu, czasy autoryzacji, dostępność węzłów, opóźnienie replik i transakcje 2PC w toku.
+
+Stos: Java 21, Spring Boot 4.1, Spring Security, Oracle AI Database 26ai Free (trzy instancje), Flyway, jPOS, React 18, TypeScript, Vite, TanStack Query, Docker Compose, Prometheus, Grafana.
+
+### Wyniki testów
+
+Przebieg z 13 listopada 2026: 139 testów jednostkowych i 26 integracyjnych, wszystkie zaliczone. Testy integracyjne zatrzymują i odłączają węzły, a każdą odpowiedź API sprawdzają względem kontraktu OpenAPI.
+
+| Co sprawdzono | Wynik |
+|---|---|
+| Czas autoryzacji przy 14 816 transakcjach w węźle | mediana 48 ms, p95 52 ms |
+| 100 równoległych autoryzacji | średnio 160 ms, p95 259 ms |
+| W tym 60 na jedną kartę, której limit wystarcza na 50 płatności | dokładnie 50 zatwierdzonych i 10 odmów (kod 51), saldo nigdy ujemne |
+| Opóźnienie replikacji danych wspólnych | ok. 29–30 s (wymaganie: do 60 s) |
+| Przerwanie zatwierdzania 2PC (symulowana awaria) | proces RECO rozstrzygnął transakcję po 134 ms, stan spójny na trzech węzłach |
+
+Pełne wyniki z opisem każdego testu: [`docs/wyniki-testow.md`](docs/wyniki-testow.md).
 
 ## Struktura repozytorium
 
